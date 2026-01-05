@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mozarene | Checkout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Paystack -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  
+  <!-- EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init("acC3UcWGrdKqVRzYa"); // your EmailJS user ID
+    })();
+  </script>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="logo">
+    <img src="img/logo.png" class="logo-img" alt="Mozarene">
+    MOZARENE
+  </div>
+</nav>
+
+<!-- ================= CHECKOUT ================= -->
+<section class="checkout-section">
+  <h2>Checkout</h2>
+
+  <div class="checkout-container">
+
+    <!-- CUSTOMER INFO -->
+    <div class="checkout-box">
+      <h3>Customer Information</h3>
+
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="tel" id="phone" placeholder="Phone Number" required>
+      <textarea id="address" placeholder="Delivery Address" required></textarea>
+
+      <button class="btn" id="payBtn">Pay Now</button>
+      <p class="note">
+        Kindly note, delivery fee isn’t included yet. Delivery fee will be communicated after address review.
+      </p>    
+    </div>
+    
+    <!-- ORDER SUMMARY -->
+    <div class="checkout-box">
+      <h3>Order Summary</h3>
+      <div id="checkoutItems"></div>
+      <p class="total">
+        Total: ₦<span id="checkoutTotal">0</span>
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <p>©️ 2026 Mozarene. Born Different. Built to Stand Out.</p>
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+  // ================= LOAD CART =================
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const checkoutItems = document.getElementById("checkoutItems");
+  const checkoutTotal = document.getElementById("checkoutTotal");
+  let total = 0;
+
+  // ================= RENDER CHECKOUT =================
+  function renderCheckout() {
+    checkoutItems.innerHTML = "";
+    total = 0;
+
+    if (cart.length === 0) {
+      checkoutItems.innerHTML = "<p>Your cart is empty.</p>";
+      checkoutTotal.innerText = "0";
+      return;
+    }
+
+    cart.forEach(item => {
+      const qty = item.qty || 1;
+      total += item.price * qty;
+
+      const div = document.createElement("div");
+      div.className = "checkout-item";
+      div.innerHTML = `
+        <p>${item.name}${item.size ? ' ('+item.size+')' : ''}</p>
+        <p>₦${(item.price * qty).toLocaleString()}</p>
+        <p>Qty: ${qty}</p>
+      `;
+      checkoutItems.appendChild(div);
+    });
+
+    checkoutTotal.innerText = total.toLocaleString();
+  }
+
+  // ✅ Render immediately on page load
+  renderCheckout();
+
+  // ================= PAYSTACK PAYMENT =================
+  document.getElementById("payBtn").onclick = function() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+    const address = document.getElementById("address").value;
+
+    if (!name || !email || !phone || !address) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    if (cart.length === 0) {
+      alert("Your cart is empty");
+      return;
+    }
+
+    if (total <= 0) {
+      alert("Invalid total amount");
+      return;
+    }
+
+    let handler = PaystackPop.setup({
+      key: "pk_live_3a3c24691866c47b07be82c2ec6fa6e7d64831bf", // Live Paystack key
+      email: email,
+      amount: total * 100, // Paystack uses kobo
+      currency: "NGN",
+      metadata: {
+        custom_fields: [
+          { display_name: "Customer Name", variable_name: "customer_name", value: name },
+          { display_name: "Phone", variable_name: "phone", value: phone },
+          { display_name: "Delivery Address", variable_name: "delivery_address", value: address }
+        ]
+      },
+
+      callback: function(response) {
+        // Send email to customer
+        sendOrderEmail(response.reference);
+        // Send email to admin
+        sendAdminEmail(response.reference);
+
+        alert("Payment successful! Check your email for order details.");
+
+        // Clear cart and redirect
+        setTimeout(() => {
+          localStorage.removeItem("cart");
+          window.location.href = "index.html";
+        }, 1500);
+      },
+
+      onClose: function() {
+        alert("Payment cancelled");
+      }
+    });
+
+    handler.openIframe();
+  };
+
+  // ================= SEND EMAIL TO CUSTOMER =================
+  function sendOrderEmail(reference) {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    let orderItems = "";
+    let total = 0;
+
+    cart.forEach(item => {
+      const qty = item.qty || 1;
+      total += item.price * qty;
+      orderItems += `${item.name} × ${qty} - ₦${item.price * qty}\n`;
+    });
+
+    const templateParams = {
+      customer_name: document.getElementById("name").value,
+      customer_email: document.getElementById("email").value,
+      phone: document.getElementById("phone").value,
+      delivery_address: document.getElementById("address").value,
+      order_items: orderItems,
+      total_amount: total,
+      reference: reference
+    };
+
+    emailjs.send(
+      "service_8kdk2ir",      // Your EmailJS service ID
+      "template_trndsd8",     // Your EmailJS template ID
+      templateParams
+    ).then(
+      function() { console.log("Customer email sent"); },
+      function(error) { console.error("Email failed", error); }
+    );
+  }
+
+  // ================= SEND EMAIL TO ADMIN =================
+  function sendAdminEmail(orderRef) {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+    const address = document.getElementById("address").value;
+
+    let items = "";
+    let total = 0;
+
+    cart.forEach(item => {
+      const qty = item.qty || 1;
+      items += `${item.name} × ${qty} - ₦${item.price * qty}\n`;
+      total += item.price * qty;
+    });
+
+    emailjs.send(
+      "service_8kdk2ir",        // Same service ID
+      "template_admin123",      // Admin template ID
+      {
+        customer_name: name,
+        customer_email: email,
+        customer_phone: phone,
+        order_ref: orderRef,
+        order_items: items,
+        total: total,
+        address: address
+      }
+    ).then(() => console.log("Admin email sent"))
+     .catch(err => console.error("Admin email failed:", err));
+  }
+
+</script>
+</body>
+</html>

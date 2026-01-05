@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mozarene | Product</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="logo">
+    <img src="img/logo.png" class="logo-img" alt="Mozarene">
+    MOZARENE
+  </div>
+
+  <div class="nav-icons">
+    <span id="cartIcon">🛒 <span id="cartCount">0</span></span>
+    <span onclick="toggleMenu()">☰</span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="shop.html">Shop</a>
+  <a href="gallery.html">Gallery</a>
+</div>
+
+<!-- ================= PRODUCT SECTION ================= -->
+
+<section class="product-details">
+  <!-- X Button -->
+<button class="close-btn" onclick="window.location.href='shop.html'">✕</button>
+  <div class="product-details-grid">
+
+    <!-- IMAGE SLIDER -->
+    <div class="product-image-slider">
+      <img id="mainProductImg" src="" alt="Product Image">
+      <div class="thumbnail-container" id="thumbnails"></div>
+    </div>
+
+    <!-- PRODUCT INFO -->
+    <div class="product-info">
+      <h1 id="productName"></h1>
+
+      <div class="price">
+        <span class="discount-price" id="productPrice"></span>
+        <span class="original-price" id="productOldPrice"></span>
+      </div>
+
+      <p class="product-desc">
+        Premium Mozarene streetwear. Born Different. Built to Stand Out.
+      </p>
+
+      <!-- SIZE SECTION -->
+      <div id="sizeSection">
+        <label for="sizeSelect">Select Size</label>
+        <select id="sizeSelect"></select>
+        <button class="btn-small" id="sizeChartBtn">View Size Chart</button>
+      </div>
+
+      <button class="btn" id="addToCartBtn">Add to Cart</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= SIZE CHART MODAL ================= -->
+<div class="modal" id="sizeChartModal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">✕</span>
+    <h3>Size Chart</h3>
+    <table class="size-chart">
+      <thead>
+        <tr>
+          <th>Size</th>
+          <th>Chest (cm)</th>
+          <th>Length (cm)</th>
+        </tr>
+      </thead>
+      <tbody id="sizeChartBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= MINI CART ================= -->
+<div class="mini-cart" id="miniCart">
+  <span class="close-cart" onclick="toggleCart()">✕</span>
+  <h3>Your Cart</h3>
+  <div id="cartItems"></div>
+  <p>Total: ₦<span id="cartTotal">0</span></p>
+  <a href="checkout.html" class="checkout-btn">Checkout</a>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script src="products.js"></script>
+
+<script>
+  // ================= GLOBAL VARIABLES =================
+  const cartIcon = document.getElementById("cartIcon");
+  const miniCart = document.getElementById("miniCart");
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  // ================= PRODUCT INFO =================
+  const params = new URLSearchParams(window.location.search);
+  const productId = Number(params.get("id"));
+  const product = products.find(p => p.id === productId);
+
+  const mainImg = document.getElementById("mainProductImg");
+  const thumbnails = document.getElementById("thumbnails");
+  const sizeSection = document.getElementById("sizeSection");
+  const sizeSelect = document.getElementById("sizeSelect");
+  const sizeChartBody = document.getElementById("sizeChartBody");
+
+  document.getElementById("productName").innerText = product.name;
+  document.getElementById("productPrice").innerText = "₦" + product.price.toLocaleString();
+  document.getElementById("productOldPrice").innerText = "₦" + product.oldPrice.toLocaleString();
+
+  // ================= IMAGE SLIDER =================
+  mainImg.src = product.images[0];
+  product.images.forEach((img, index) => {
+    const thumb = document.createElement("img");
+    thumb.src = img;
+    thumb.className = "thumbnail" + (index === 0 ? " active" : "");
+    thumb.onclick = () => {
+      mainImg.src = img;
+      document.querySelectorAll(".thumbnail").forEach(t => t.classList.remove("active"));
+      thumb.classList.add("active");
+    };
+    thumbnails.appendChild(thumb);
+  });
+
+  // ================= SIZE LOGIC =================
+  if (!product.hasSize) {
+    sizeSection.style.display = "none";
+  } else {
+    sizeSelect.innerHTML = `<option value="">Choose size</option>`;
+    product.sizes.forEach(size => {
+      const option = document.createElement("option");
+      option.value = size;
+      option.textContent = size;
+      sizeSelect.appendChild(option);
+    });
+
+    sizeChartBody.innerHTML = "";
+    product.sizeChart.forEach(row => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${row.size}</td>
+        <td>${row.chest}</td>
+        <td>${row.length}</td>
+      `;
+      sizeChartBody.appendChild(tr);
+    });
+  }
+
+  // ================= SIZE MODAL =================
+  const modal = document.getElementById("sizeChartModal");
+  document.getElementById("sizeChartBtn").onclick = () => modal.style.display = "flex";
+  document.getElementById("closeModal").onclick = () => modal.style.display = "none";
+  window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+
+  // ================= MINI CART =================
+  function toggleCart() {
+    miniCart.style.display = miniCart.style.display === "block" ? "none" : "block";
+    renderMiniCart();
+  }
+  cartIcon.addEventListener("click", toggleCart);
+
+  function renderMiniCart() {
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const cartCountEl = document.getElementById("cartCount");
+
+    cartItemsEl.innerHTML = "";
+    let total = 0;
+    if (cart.length === 0) {
+      cartItemsEl.innerHTML = "<p>Your cart is empty.</p>";
+    } else {
+      cart.forEach(item => {
+        const qty = item.qty || 1;
+        total += item.price * qty;
+
+        const div = document.createElement("div");
+        div.className = "mini-cart-item";
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="mini-cart-details">
+            <p>${item.name}${item.size ? ' ('+item.size+')' : ''}</p>
+            <p>₦${(item.price * qty).toLocaleString()}</p>
+            <div class="mini-cart-qty">
+              <button onclick="changeQty('${item.name}', -1)">-</button>
+              <span>${qty}</span>
+              <button onclick="changeQty('${item.name}', 1)">+</button>
+              <button onclick="removeItem('${item.name}')">✕ Remove</button>
+            </div>
+          </div>
+        `;
+        cartItemsEl.appendChild(div);
+      });
+    }
+
+    cartTotalEl.innerText = total.toLocaleString();
+    cartCountEl.innerText = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }
+
+  // ================= ADD TO CART =================
+  document.getElementById("addToCartBtn").onclick = () => {
+    let selectedSize = null;
+    let name = product.name;
+
+    if (product.hasSize) {
+      selectedSize = sizeSelect.value;
+      if (!selectedSize) return alert("Please select a size");
+      name += ` (${selectedSize})`;
+    }
+
+    const existing = cart.find(item => item.name === name && item.size === selectedSize);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ name, price: product.price, img: product.images[0], size: selectedSize, qty: 1 });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderMiniCart();
+    toggleCart(); // opens cart automatically
+  };
+
+  // ================= REMOVE ITEM =================
+  function removeItem(name) {
+    cart = cart.filter(i => i.name !== name);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderMiniCart();
+  }
+
+  // ================= CHANGE QUANTITY =================
+  function changeQty(name, amount) {
+    const item = cart.find(i => i.name === name);
+    if (!item) return;
+
+    item.qty += amount;
+    if (item.qty <= 0) {
+      removeItem(name);
+    } else {
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderMiniCart();
+    }
+  }
+
+  // ================= MOBILE MENU =================
+  function toggleMenu() {
+    const menu = document.getElementById("mobileMenu");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+  }
+
+  // ================= CLICK OUTSIDE MINI-CART =================
+  window.addEventListener("click", function(e) {
+    if (!miniCart.contains(e.target) && !cartIcon.contains(e.target)) {
+      miniCart.style.display = "none";
+    }
+  });
+
+  // ================= INITIAL RENDER =================
+  renderMiniCart();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mozarene | Gallery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    <img src="img/logo.png" alt="Mozarene Logo" class="logo-img">
+    MOZARENE
+  </div>
+
+  <div class="nav-icons">
+    <span class="menu-btn" onclick="toggleMenu()">☰</span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="gallery.html">Gallery</a>
+</div>
+
+<!-- GALLERY HERO -->
+<section class="gallery-hero">
+  <h1>MOZARENE GALLERY</h1>
+  <p>Born Different. Built to Stand Out.</p>
+</section>
+
+<!-- GALLERY GRID -->
+<section class="gallery">
+  <div class="gallery-grid">
+
+    <div class="gallery-item">
+      <img src="img/gallery1.jpeg" alt="Mozarene Look 1">
+    </div>
+
+    <div class="gallery-item">
+      <img src="img/gallery1.jpeg" alt="Mozarene Look 2">
+    </div>
+
+    <div class="gallery-item">
+      <img src="img/gallery1.jpeg" alt="Mozarene Look 3">
+    </div>
+
+    <div class="gallery-item">
+      <img src="img/gallery1.jpeg" alt="Mozarene Look 4">
+    </div>
+
+    <!-- Add more images freely -->
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Mozarene. All rights reserved.</p>
+</footer>
+
+<script>
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('show');
+}
+</script>
+
+</body>
+</html>

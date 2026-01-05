@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mozarene | Product</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    <img src="img/logo.png" class="logo-img" alt="Mozarene Logo">
+    MOZARENE
+  </div>
+
+  <div class="nav-icons">
+    <span class="cart" onclick="toggleCart()">🛒 <span id="cartCount">0</span></span>
+    <span class="menu-btn" onclick="toggleMenu()">☰</span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="shop.html">Shop</a>
+  <a href="gallery.html">Gallery</a>
+</div>
+
+<!-- PRODUCT DETAILS -->
+<section class="product-details">
+  <div class="product-details-grid">
+    
+    <!-- PRODUCT IMAGE -->
+  <!-- PRODUCT IMAGE SLIDER -->
+<div class="product-image-slider">
+    <img id="mainProductImg" src="" alt="Product Image">
+  
+    <div class="thumbnail-container" id="thumbnails">
+      <!-- Thumbnails will be injected here dynamically -->
+    </div>
+  </div>
+  
+
+    <!-- PRODUCT INFO -->
+    <div class="product-info">
+      <h1 id="productName"></h1>
+
+      <div class="price">
+        <span class="discount-price" id="productPrice"></span>
+        <span class="original-price" id="productOldPrice"></span>
+      </div>
+
+      <p class="product-desc">
+        Premium Mozarene streetwear designed for bold individuals who stand out.
+        Heavy fabric, clean stitching, timeless fit.
+      </p>
+<!-- SIZE SELECTION -->
+<div class="size-section">
+    <label for="sizeSelect">Select Size:</label>
+    <select id="sizeSelect">
+      <option value="">--Choose--</option>
+      <option value="S">S</option>
+      <option value="M">M</option>
+      <option value="L">L</option>
+      <option value="XL">XL</option>
+    </select>
+    <button id="sizeChartBtn" class="btn-small">View Size Chart</button>
+  </div>
+  
+  <!-- SIZE CHART MODAL -->
+  <div id="sizeChartModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">✕</span>
+      <h3>Size Chart</h3>
+      <table class="size-chart">
+        <tr><th>Size</th><th>Chest (cm)</th><th>Length (cm)</th></tr>
+        <tr><td>S</td><td>88</td><td>70</td></tr>
+        <tr><td>M</td><td>94</td><td>72</td></tr>
+        <tr><td>L</td><td>100</td><td>74</td></tr>
+        <tr><td>XL</td><td>106</td><td>76</td></tr>
+      </table>
+    </div>
+  </div>
+  
+      <button class="btn" id="addToCartBtn">Add to Cart</button>
+      
+    </div>
+
+  </div>
+</section>
+
+<!-- MINI CART -->
+<div class="mini-cart" id="miniCart">
+  <span class="close-cart" onclick="toggleCart()" style="cursor:pointer;">✕</span>
+  <h3>Your Cart</h3>
+  <div id="cartItems"></div>
+  <p>Total: ₦<span id="cartTotal">0</span></p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Mozarene. All rights reserved.</p>
+</footer>
+
+<!-- CART SCRIPT -->
+<script src="cart.js"></script>
+
+<!-- PRODUCT PAGE SCRIPT -->
+<script>
+  // Get product data from URL
+  const params = new URLSearchParams(window.location.search);
+
+const name = params.get("name");
+const price = Number(params.get("price"));
+const oldPrice = params.get("old") ? Number(params.get("old")) : price;
+const imgList = params.get("imgs") ? params.get("imgs").split(",") : ["images/default.jpg"];
+
+document.getElementById("productName").innerText = name;
+document.getElementById("productPrice").innerText = "₦" + price;
+document.getElementById("productOldPrice").innerText = "₦" + oldPrice;
+
+const mainImg = document.getElementById("mainProductImg");
+mainImg.src = imgList[0]; // default main image
+
+// create thumbnails
+const thumbnails = document.getElementById("thumbnails");
+thumbnails.innerHTML = "";
+imgList.forEach((imgSrc, index) => {
+  const thumb = document.createElement("img");
+  thumb.src = imgSrc;
+  thumb.className = "thumbnail";
+  if(index === 0) thumb.classList.add("active");
+  thumb.addEventListener("click", () => {
+    mainImg.src = imgSrc;
+
+    // remove active class from others
+    document.querySelectorAll(".thumbnail").forEach(t => t.classList.remove("active"));
+    thumb.classList.add("active");
+  });
+  thumbnails.appendChild(thumb);
+});
+
+// Add to Cart button
+document.getElementById("addToCartBtn").addEventListener("click", function() {
+  addToCart(name, price, imgList[0]); // still adds first image to cart
+});
+// SIZE CHART MODAL
+const modal = document.getElementById("sizeChartModal");
+const sizeChartBtn = document.getElementById("sizeChartBtn");
+const closeModal = document.getElementById("closeModal");
+
+sizeChartBtn.onclick = () => modal.style.display = "block";
+closeModal.onclick = () => modal.style.display = "none";
+window.onclick = (event) => { if(event.target === modal) modal.style.display = "none"; };
+
+// UPDATE Add to Cart to include size
+const addToCartBtn = document.getElementById("addToCartBtn");
+addToCartBtn.addEventListener("click", () => {
+  const selectedSize = document.getElementById("sizeSelect").value;
+  if(!selectedSize) {
+    alert("Please select a size before adding to cart");
+    return;
+  }
+  addToCart(name + " (" + selectedSize + ")", price, imgList[0]);
+});
+
+</script>
+
+</body>
+</html>

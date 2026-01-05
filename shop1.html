@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mozarene | Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    <img src="img/logo.png" class="logo-img" alt="Mozarene">
+    MOZARENE
+  </div>
+
+  <div class="nav-icons">
+    <span class="menu-btn" onclick="toggleMenu()">☰</span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="shop.html">Shop</a>
+  <a href="gallery.html">Gallery</a>
+</div>
+
+<!-- SHOP HERO -->
+<section class="shop-hero">
+  <h1>SHOP MOZARENE</h1>
+  <p>Born Different. Built to Stand Out.</p>
+</section>
+
+<!-- SHOP PRODUCTS11111 -->
+<section class="shop-section">
+    <h2 class="section-title">Shop Our Collection</h2>
+    <div class="products-grid">
+  
+      <!-- PRODUCT 1 Jersey-->
+
+      
+      <div class="product-card">
+        <a href="product.html?name=Mozarene Jersey&price=25000&old=35000&imgs=images/j1.jpeg,images/j2.jpeg,images/j3.jpeg    ">
+          <img src="images/product3.jpeg" alt="Mozarene Jersey">
+          <h3>Mozarene Jersey</h3>
+        </a>
+        <div class="price">
+          <span class="discount-price">₦25,000</span>
+          <span class="original-price">₦35,000</span>
+        </div>
+        <button class="btn" onclick="addToCart('Mozarene Jersey', 25000, 'images/product3.jpeg')">Add to Cart</button>
+      </div>
+  
+      <!-- PRODUCT 2  tee -->
+      <div class="product-card">
+        <a href="product.html?name=Mozarene Tee&price=25000&old=30000&imgs=images/t1.jpeg,images/tee2.jpeg,images/t3.jpeg    ">
+          <img src="images/tee1.jpeg" alt="Mozarene Jersey">
+          <h3>Mozarene Tee</h3>
+        </a>
+        <div class="price">
+          <span class="discount-price">₦25,000</span>
+          <span class="original-price">₦30,000</span>
+        </div>
+        <button class="btn" onclick="addToCart('Mozarene Tee', 25000, 'images/t1.jpeg')">Add to Cart</button>
+      </div>
+
+ 
+ 
+      <!-- PRODUCT 3 tanktop -->
+      <div class="product-card">
+        <a href="product.html?name=Mozarene vertical stripe Tanktop&price=22000&old=28000&imgs=images/tk1.jpeg,images/tk2.jpeg,images/tk3.jpeg    ">
+          <img src="images/tk1.jpeg" alt="Mozarene Jersey">
+          <h3>Mozarene vertical stripe Tanktop</h3>
+        </a>
+        <div class="price">
+          <span class="discount-price">₦22,000</span>
+          <span class="original-price">₦28,000</span>
+        </div>
+        <button class="btn" onclick="addToCart('vertical stripe Tanktop', 22000, 'images/tk1.jpeg')">Add to Cart</button>
+      </div>
+
+      <!-- PRODUCT 4 joggers -->
+      <div class="product-card">
+        <a href="product.html?name=Mozarene joggers&price=30000&old=40000&imgs=images/jo2.jpeg,images/jo1.jpeg,images/tk3.jpeg    ">
+          <img src="images/jo2.jpeg" alt="Mozarene Jersey">
+          <h3>Mozarene joggers</h3>
+        </a>
+        <div class="price">
+          <span class="discount-price">₦30,000</span>
+          <span class="original-price">₦40,000</span>
+        </div>
+        <button class="btn" onclick="addToCart('vertical stripe Tanktop', 30000, 'images/jo2.jpeg')">Add to Cart</button>
+      </div>
+
+
+    <!-- PRODUCT 5  two piece -->
+    <div class="product-card">
+        <a href="product.html?name=MozareneElegance Redifined set&price=25000&old=30000&imgs=images/tp1.jpeg,images/tp2.jpeg,images/tp3.jpeg    ">
+          <img src="images/tp1.jpeg" alt="Mozarene Jersey">
+          <h3>Mozarene Elegance Redifined set</h3>
+        </a>
+        <div class="price">
+          <span class="discount-price">₦25,000</span>
+          <span class="original-price">₦30,000</span>
+        </div>
+        <button class="btn" onclick="addToCart('Mozarene Elegance Redifined set', 25000, 'images/tp1.jpeg')">Add to Cart</button>
+      </div>
+
+
+
+                  <!-- PRODUCT 6 skul cap  -->
+            <div class="product-card">
+                <a href="product.html?name=Mozarene skull cap&price=6000&old=10000&img=images/skullcap.jpeg">
+                  <img src="images/skullcap .jpeg" alt="Mozarene Cap">
+                  <h3> Mozarene skull cap  </h3>
+                </a>
+                <div class="price">
+                  <span class="discount-price">₦6,000</span>
+                  <span class="original-price">₦10,000</span>
+                </div>
+                <button class="btn" onclick="addToCart('Mozarene skullcap ', 6000, 'images/skullcap.jpeg')">Add to Cart</button>
+              </div>
+
+                  <!-- PRODUCT 7 snapback -->
+            <div class="product-card">
+                <a href="product.html?name=Mozarene snapback&price=15000&img=images/snapback.jpeg">
+                  <img src="images/snapback.jpeg" alt="Mozarene Cap">
+                  <h3> Mozarene snapback </h3>
+                </a>
+                <div class="price">
+                  <span class="discount-price">₦15,000</span>
+              
+                </div>
+                <button class="btn" onclick="addToCart('Mozarene snapback  ', 15000, 'images/snapback.jpeg')">Add to Cart</button>
+              </div>
+
+                            <!-- PRODUCT 8 short -->
+            <div class="product-card">
+                <a href="product.html?name=Mozarene Stoned short&price=15000&img=images/Stonedshort.jpeg">
+                  <img src="images/Stonedshort.jpeg" alt="Mozarene Cap">
+                  <h3> Mozarene Stoned short </h3>
+                </a>
+                <div class="price">
+                  <span class="discount-price">₦22,000</span>
+              
+                </div>
+                <button class="btn" onclick="addToCart('Mozarene snapback  ', 22000, 'images/Stonedshort.jpeg')">Add to Cart</button>
+              </div>
+      
+      
+    </div>
+  </section>
+  
+
+
+<!-- MINI CART -->
+<div class="mini-cart" id="miniCart">
+  <span class="close-cart" onclick="toggleCart()">✕</span>
+  <h3>Your Cart</h3>
+  <div class="cart-items" id="cartItems"></div>
+  <p class="cart-total">Total: ₦<span id="cartTotal">0</span></p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Mozarene. All rights reserved.</p>
+</footer>
+
+<script src="shop.js"></script>
+
+</body>
+</html>
